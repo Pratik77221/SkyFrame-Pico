@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 261e5777ad4ae374eb318821653de6aa, type: 3}
   m_Name: PXR_ProjectSetting
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: ByteDance.PICO.XR::ByteDance.PICO.XR.PXR_ProjectSetting
   useContentProtect: 0
   handTracking: 0
   adaptiveHand: 0
@@ -48,6 +48,7 @@ MonoBehaviour:
   lightEstimationTextureResolution: 0
   objectTracking: 0
   keyboardPassthrough: 0
+  imageTracking: 0
   arFoundation: 0
   mrSafeguard: 0
   enableRecommendMSAA: 0
@@ -55,7 +56,7 @@ MonoBehaviour:
   recommendMSAA: 0
   validationFFREnabled: 0
   validationETFREnabled: 0
-  portalInited: 1
+  portalInited: 0
   isDataCollectionDisabled: 0
-  portalFirstSelected: 2
+  portalFirstSelected: 0
   isSpatialAdapter: 0
