@@ -20,9 +20,21 @@ Built for the **Build with AI – PICO Space Program** competition (Unity track)
   spot where the sun or moon sits right on top of the landmark (direction and distance) and moves the
   photographer there. It can also search the next 45 days for the best low **full-moon** shots at golden
   or blue hour, and for **golden-hour sun** shots, each with its own spot.
+- **Viewfinder**: the photo as your camera would take it, from your standing spot at eye height, aimed
+  at the top of the landmark. The sun and moon are drawn at their **true size** (the moon's size follows
+  its real distance), the moon shows its **real phase**, and the sky colour follows the time of day.
+  Switch lenses (24, 50, 200, 600 mm) to see how big the moon will look. Ported from the Quest version of SkyFrame.
 - 8 built-in landmarks: Eiffel Tower, Empire State Building, Taj Mahal, Burj Khalifa,
   Elizabeth Tower (Big Ben), Sydney Opera House, Colosseum, Golden Gate Bridge.
 - Hands-first input: poke buttons with your fingertip. Controller ray and mouse (Editor) also work.
+
+## Viewfinder
+
+Full moon over the Eiffel Tower, 22 Dec 2026 at 16:30, standing 1.6 km WSW: the same moment at 600 mm and 50 mm.
+
+| 600 mm | 50 mm |
+|---|---|
+| ![600 mm](docs/images/eiffel-moon-600mm.png) | ![50 mm](docs/images/eiffel-moon-50mm.png) |
 
 ## Controls
 
@@ -35,6 +47,7 @@ Built for the **Build with AI – PICO Space Program** competition (Unity track)
 | `Find Sun` / `Find Moon` | Search the next 60 days for alignments |
 | `Go #1`–`Go #4` | Jump to a found result (time, and spot for shot results) |
 | `Sun on top` / `Moon on top` | Move your spot to where the sun or moon sits on top of the landmark now |
+| `Viewfinder` / `Lens` | Show the shot from your spot / switch between 24, 50, 200 and 600 mm |
 | `Moon shots` / `Sun shots` | Find the best full-moon or golden-hour sun shots in the next 45 days |
 | `Now` / `Recenter` | Reset time / place the scene in front of you |
 
@@ -61,6 +74,8 @@ Assets/SkyFrame/Scripts/
   App/PlannerApp.cs              scene, panel and app logic
   App/UiFactory.cs               runtime UI & material helpers
   App/Passthrough.cs             PICO video see-through
+  App/Viewfinder.cs              real-scale shot preview with true-size sun and moon
+  Editor/ViewfinderPreview.cs    renders Viewfinder shots to PNG (menu: SkyFrame > Render Viewfinder Preview)
 ```
 
 ## Build & run

@@ -40,6 +40,7 @@ namespace SkyFrame.App
         Transform _panel;
         Text _info, _resultsText;
         Material _sunMat, _moonMat, _landmarkMat;
+        Viewfinder _viewfinder;
 
         Landmark Current => Landmarks.All[_landmarkIndex];
         float Distance => _customDistance ?? Distances[_distanceIndex];
@@ -64,6 +65,8 @@ namespace SkyFrame.App
 
             BuildDiorama();
             BuildPanel();
+            _viewfinder = gameObject.AddComponent<Viewfinder>();
+            _viewfinder.Build(transform);
             Recenter();
             Refresh();
         }
@@ -162,9 +165,12 @@ namespace SkyFrame.App
                 ("Find Sun", () => Search(Body.Sun)), ("Find Moon", () => Search(Body.Moon)),
                 ("Go #1", () => Jump(0)), ("Go #2", () => Jump(1)), ("Go #3", () => Jump(2)), ("Go #4", () => Jump(3)));
             // "Where do I stand?": work backwards from the sky to the photographer's spot.
-            AddRow(canvas, -211, size, -129, dx,
+            AddRow(canvas, -211, size, x0, dx,
                 ("Sun on top", () => SpotNow(Body.Sun)), ("Moon on top", () => SpotNow(Body.Moon)),
-                ("Moon shots", () => SearchShots(Body.Moon)), ("Sun shots", () => SearchShots(Body.Sun)));
+                ("Moon shots", () => SearchShots(Body.Moon)), ("Sun shots", () => SearchShots(Body.Sun)),
+                // The shot as the camera sees it, at the chosen lens.
+                ("Viewfinder", () => { _viewfinder.Toggle(); Refresh(); }),
+                ("Lens", () => { _viewfinder.NextLens(); Refresh(); }));
         }
 
         void AddRow(RectTransform canvas, float y, Vector2 size, float x0, float dx, params (string label, Action action)[] buttons)
@@ -290,6 +296,7 @@ namespace SkyFrame.App
 
             _panel.position = head + fwd * 0.42f - right * 0.30f + Vector3.down * 0.18f;
             _panel.rotation = Quaternion.LookRotation(_panel.position - head, Vector3.up);
+            if (_viewfinder != null) _viewfinder.Place(head, fwd, right);
         }
 
         /// <summary>Turns the diorama so the photographer's view points away from the user, without moving it.</summary>
@@ -364,6 +371,8 @@ namespace SkyFrame.App
             }
             if (_results.Count > 0) rs.AppendLine().Append("Times are local, including summer time.");
             _resultsText.text = rs.ToString();
+
+            if (_viewfinder != null) _viewfinder.UpdateShot(lm, _standBearing, Distance, _utc);
         }
 
         // Sun events only change with the place or the local date, so cache them.

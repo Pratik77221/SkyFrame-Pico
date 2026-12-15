@@ -107,6 +107,28 @@ namespace SkyFrame.Astro
             return p;
         }
 
+        /// <summary>Apparent size of the sun in degrees (about 0.53°, slightly larger in January).</summary>
+        public static double SunAngularDiameter(DateTime utc)
+        {
+            double d = JulianDay(utc) - 2451545.0;
+            double g = Norm360(357.528 + 0.9856003 * d) * Deg;
+            double distanceAu = 1.00014 - 0.01671 * Math.Cos(g) - 0.00014 * Math.Cos(2 * g);
+            return 0.5332 / distanceAu;
+        }
+
+        /// <summary>
+        /// Apparent size of the moon in degrees, from its distance (about 0.49° far, 0.56° near:
+        /// the difference between a "micro moon" and a "super moon").
+        /// </summary>
+        public static double MoonAngularDiameter(DateTime utc)
+        {
+            double d = JulianDay(utc) - 2451545.0;
+            double M = Norm360(134.963 + 13.064993 * d) * Deg;
+            double D = Norm360(297.850 + 12.190749 * d) * Deg;
+            double distanceKm = 385001 - 20905 * Math.Cos(M) - 3699 * Math.Cos(2 * D - M) - 2956 * Math.Cos(2 * D);
+            return 2.0 * Math.Asin(1737.4 / distanceKm) / Deg;
+        }
+
         /// <summary>Illuminated fraction of the moon (0 = new, 1 = full).</summary>
         public static double MoonIllumination(DateTime utc)
         {

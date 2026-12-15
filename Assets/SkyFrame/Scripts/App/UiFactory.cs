@@ -11,6 +11,14 @@ namespace SkyFrame.App
         static Font _font;
         static Material _baseMaterial;
 
+        /// <summary>Destroy that also works in the Editor outside play mode (used by the preview tools).</summary>
+        public static void SafeDestroy(UnityEngine.Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(o);
+            else UnityEngine.Object.DestroyImmediate(o);
+        }
+
         public static Font DefaultFont => _font != null ? _font : (_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
 
         /// <summary>A copy of the pipeline's default lit material, tinted and optionally glowing.</summary>
@@ -20,7 +28,7 @@ namespace SkyFrame.App
             {
                 var probe = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 _baseMaterial = probe.GetComponent<Renderer>().sharedMaterial;
-                UnityEngine.Object.Destroy(probe);
+                SafeDestroy(probe);
             }
 
             var m = new Material(_baseMaterial) { color = color };
@@ -40,7 +48,7 @@ namespace SkyFrame.App
             go.transform.localPosition = localPos;
             go.transform.localScale = localScale;
             go.GetComponent<Renderer>().sharedMaterial = mat;
-            UnityEngine.Object.Destroy(go.GetComponent<Collider>());
+            SafeDestroy(go.GetComponent<Collider>());
             return go;
         }
 
