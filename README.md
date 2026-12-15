@@ -11,10 +11,15 @@ Built for the **Build with AI – PICO Space Program** competition (Unity track)
 
 - 3D diorama in passthrough: landmark, compass, photographer spot and line of sight.
 - Live sun and moon positions (azimuth/altitude), moon phase and illumination.
+- Sunrise, sunset, golden hour and blue hour times for the selected day.
 - Light labels for photographers: daylight, golden hour, blue hour, twilight, night.
 - Sun and moon paths for the selected day.
 - **Alignment finder**: scans the next 60 days for moments when the sun or moon sits behind the
   landmark from your chosen spot, then reports whether it appears low, mid-height, near the top or above it.
+- **Where do I stand?**: works backwards from the sky. For the current time, SkyFrame finds the exact
+  spot where the sun or moon sits right on top of the landmark (direction and distance) and moves the
+  photographer there. It can also search the next 45 days for the best low **full-moon** shots at golden
+  or blue hour, and for **golden-hour sun** shots, each with its own spot.
 - 8 built-in landmarks: Eiffel Tower, Empire State Building, Taj Mahal, Burj Khalifa,
   Elizabeth Tower (Big Ben), Sydney Opera House, Colosseum, Golden Gate Bridge.
 - Hands-first input: poke buttons with your fingertip. Controller ray and mouse (Editor) also work.
@@ -28,14 +33,17 @@ Built for the **Build with AI – PICO Space Program** competition (Unity track)
 | `Move spot` | Walk 45° around the landmark |
 | `Distance` | Cycle 300 m / 600 m / 1 km / 2 km / 4 km |
 | `Find Sun` / `Find Moon` | Search the next 60 days for alignments |
-| `Go #1`–`Go #4` | Jump to a found alignment |
+| `Go #1`–`Go #4` | Jump to a found result (time, and spot for shot results) |
+| `Sun on top` / `Moon on top` | Move your spot to where the sun or moon sits on top of the landmark now |
+| `Moon shots` / `Sun shots` | Find the best full-moon or golden-hour sun shots in the next 45 days |
 | `Now` / `Recenter` | Reset time / place the scene in front of you |
 
 ## Tech
 
 - Unity **6000.6.12f1**, URP, Android
 - PICO OS 6 SDK `com.bytedance.pico.xr` (from the official PICOXR project template)
-- XR Hands (fingertip poke), Input System (controller ray), XR Interaction Toolkit rig from the template
+- XR Hands (fingertip poke), Input System (controller ray), XR Interaction Toolkit 3.7.0 rig from the template
+- The template's Spatial-mode `SpatialAdapter` package is removed: SkyFrame is an XR-mode app, and that package does not compile on Unity 6.6
 - Passthrough via `PXR_Manager.EnableVideoSeeThrough`
 - Sun/moon math: low-precision Meeus/NOAA formulas (sun ≈ 0.1°, moon ≈ 0.5°)
 
@@ -45,8 +53,9 @@ template scene stays untouched.
 ```
 Assets/SkyFrame/Scripts/
   Astro/SunMoonCalculator.cs     sun & moon positions, phase, light labels
-  Planning/Landmark.cs           landmark data
-  Planning/AlignmentFinder.cs    alignment search
+  Planning/Landmark.cs           landmark data and daylight saving rules
+  Planning/DayLight.cs           sunrise, sunset, golden and blue hour
+  Planning/AlignmentFinder.cs    alignment search and "where do I stand?" shot planner
   Interaction/PointerInput.cs    hand poke, controller ray, mouse
   Interaction/SpatialButton.cs   world-space button
   App/PlannerApp.cs              scene, panel and app logic
@@ -76,7 +85,7 @@ to find the passthrough and hand-tracking APIs, and wrote the app code. I direct
 
 ## Notes
 
-- Times are shown in each city's standard time. Add 1 hour during daylight saving.
+- Times are shown in each city's local time, including daylight saving (EU, US and south-east Australia rules).
 - Landmark coordinates and heights are approximate public figures.
 - Alignment uses the landmark's centre point, so double-check exact positions on a map before a real shoot.
 

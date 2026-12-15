@@ -27,6 +27,8 @@ namespace SkyFrame.App
         int _landmarkIndex;
         double _standBearing = 315;      // photographer stands north-west of the landmark
         int _distanceIndex = 2;
+        float? _customDistance;          // set by "where to stand" results; overrides the preset distances
+        Vector3 _forward = Vector3.forward;
         DateTime _utc;
         readonly List<Alignment> _results = new List<Alignment>();
         string _resultsTitle = "Press <b>Find Sun</b> or <b>Find Moon</b> to search the next 60 days.";
@@ -40,7 +42,7 @@ namespace SkyFrame.App
         Material _sunMat, _moonMat, _landmarkMat;
 
         Landmark Current => Landmarks.All[_landmarkIndex];
-        float Distance => Distances[_distanceIndex];
+        float Distance => _customDistance ?? Distances[_distanceIndex];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -138,27 +140,31 @@ namespace SkyFrame.App
         {
             _panel = new GameObject("Panel").transform;
             _panel.SetParent(transform, false);
-            var canvas = UiFactory.Canvas(_panel, "PanelCanvas", new Vector2(540, 430));
-            UiFactory.Panel(canvas, Vector2.zero, new Vector2(540, 430), new Color(0.05f, 0.06f, 0.09f, 0.85f), "Background");
+            var canvas = UiFactory.Canvas(_panel, "PanelCanvas", new Vector2(540, 480));
+            UiFactory.Panel(canvas, Vector2.zero, new Vector2(540, 480), new Color(0.05f, 0.06f, 0.09f, 0.85f), "Background");
 
-            UiFactory.Label(canvas, new Vector2(0, 190), new Vector2(510, 40),
+            UiFactory.Label(canvas, new Vector2(0, 215), new Vector2(510, 40),
                 "<b>SkyFrame</b>  ·  Sun & Moon Photo Planner", 20, TextAnchor.MiddleCenter, new Color(1f, 0.85f, 0.5f));
-            _info = UiFactory.Label(canvas, new Vector2(-128, 70), new Vector2(255, 200), "", 12);
-            _resultsText = UiFactory.Label(canvas, new Vector2(132, 70), new Vector2(255, 200), "", 12);
+            _info = UiFactory.Label(canvas, new Vector2(-128, 90), new Vector2(255, 220), "", 12);
+            _resultsText = UiFactory.Label(canvas, new Vector2(132, 90), new Vector2(255, 220), "", 12);
 
             var size = new Vector2(80, 34);
             float x0 = -215, dx = 86;
-            AddRow(canvas, -90, size, x0, dx,
+            AddRow(canvas, -85, size, x0, dx,
                 ("< Place", () => ChangeLandmark(-1)), ("Place >", () => ChangeLandmark(1)),
                 ("-1 day", () => Shift(TimeSpan.FromDays(-1))), ("+1 day", () => Shift(TimeSpan.FromDays(1))),
                 ("-1 hour", () => Shift(TimeSpan.FromHours(-1))), ("+1 hour", () => Shift(TimeSpan.FromHours(1))));
-            AddRow(canvas, -132, size, x0, dx,
+            AddRow(canvas, -127, size, x0, dx,
                 ("-10 min", () => Shift(TimeSpan.FromMinutes(-10))), ("+10 min", () => Shift(TimeSpan.FromMinutes(10))),
                 ("Move spot", RotateSpot), ("Distance", CycleDistance),
                 ("Now", () => { _utc = RoundToMinute(DateTime.UtcNow); Refresh(); }), ("Recenter", Recenter));
-            AddRow(canvas, -174, size, x0, dx,
+            AddRow(canvas, -169, size, x0, dx,
                 ("Find Sun", () => Search(Body.Sun)), ("Find Moon", () => Search(Body.Moon)),
                 ("Go #1", () => Jump(0)), ("Go #2", () => Jump(1)), ("Go #3", () => Jump(2)), ("Go #4", () => Jump(3)));
+            // "Where do I stand?": work backwards from the sky to the photographer's spot.
+            AddRow(canvas, -211, size, -129, dx,
+                ("Sun on top", () => SpotNow(Body.Sun)), ("Moon on top", () => SpotNow(Body.Moon)),
+                ("Moon shots", () => SearchShots(Body.Moon)), ("Sun shots", () => SearchShots(Body.Sun)));
         }
 
         void AddRow(RectTransform canvas, float y, Vector2 size, float x0, float dx, params (string label, Action action)[] buttons)
@@ -184,13 +190,14 @@ namespace SkyFrame.App
             _standBearing = (_standBearing + 45) % 360;
             _results.Clear();
             _resultsTitle = "Spot moved. Search again for this view.";
-            Recenter();
+            OrientDiorama();
             Refresh();
         }
 
         void CycleDistance()
         {
-            _distanceIndex = (_distanceIndex + 1) % Distances.Length;
+            _distanceIndex = _customDistance.HasValue ? 0 : (_distanceIndex + 1) % Distances.Length;
+            _customDistance = null;
             _results.Clear();
             _resultsTitle = "Distance changed. Search again for this view.";
             Refresh();
@@ -210,9 +217,61 @@ namespace SkyFrame.App
         void Jump(int i)
         {
             if (i >= _results.Count) return;
-            _utc = _results[i].Utc;
+            var r = _results[i];
+            _utc = r.Utc;
+            if (r.StandBearing.HasValue) MoveSpot(r.StandBearing.Value, r.DistanceMeters ?? Distance);
             Refresh();
         }
+
+        /// <summary>Moves the photographer to where the sun or moon sits on top of the landmark right now.</summary>
+        void SpotNow(Body body)
+        {
+            var lm = Current;
+            ShotSpot spot = ShotPlanner.SpotFor(lm, AlignmentFinder.Position(body, _utc, lm));
+            _results.Clear();
+            if (spot.Possible)
+            {
+                MoveSpot(spot.StandBearing, spot.DistanceMeters);
+                _resultsTitle = $"<b>{body} on top</b> at {lm.ToLocal(_utc):HH:mm}:\n" +
+                                $"stand {FormatDistance(spot.DistanceMeters)} {AlignmentFinder.Compass(spot.StandBearing)} of the landmark " +
+                                $"({spot.StandBearing:0}°) and face {AlignmentFinder.Compass(AlignmentFinder.ViewBearing(spot.StandBearing))}.\n" +
+                                "Change the time to see the spot move.";
+            }
+            else
+            {
+                _resultsTitle = $"No {body.ToString().ToLower()}-on-top spot at {lm.ToLocal(_utc):HH:mm}. {spot.Reason}";
+            }
+            Refresh();
+        }
+
+        /// <summary>Searches for the best upcoming "on top of the landmark" moments and where to stand for each.</summary>
+        void SearchShots(Body body)
+        {
+            _results.Clear();
+            _results.AddRange(ShotPlanner.FindShots(body, Current, _utc, days: 45, maxResults: 4));
+            _resultsTitle = _results.Count == 0
+                ? (body == Body.Moon
+                    ? "No low full moon at golden or blue hour in the next 45 days."
+                    : "No golden-hour sun shots found in the next 45 days.")
+                : body == Body.Moon
+                    ? "<b>Full-moon shots</b> (next 45 days), moon on top:"
+                    : "<b>Golden-hour sun shots</b> (next 45 days), sun on top:";
+            if (_results.Count > 0)
+            {
+                Jump(0);
+                return;
+            }
+            Refresh();
+        }
+
+        void MoveSpot(double standBearing, float distance)
+        {
+            _standBearing = standBearing;
+            _customDistance = distance;
+            OrientDiorama();
+        }
+
+        static string FormatDistance(float metres) => metres >= 1000 ? $"{metres / 1000:0.0} km" : $"{metres:0} m";
 
         /// <summary>Places the diorama and panel in front of the user; the view looks over the photographer's shoulder.</summary>
         void Recenter()
@@ -225,13 +284,20 @@ namespace SkyFrame.App
             fwd.Normalize();
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
 
+            _forward = fwd;
             _diorama.position = head + fwd * 0.62f + right * 0.15f + Vector3.down * 0.42f;
-            // Rotate so the photographer's view bearing points away from the user.
-            float viewBearing = (float)AlignmentFinder.ViewBearing(_standBearing);
-            _diorama.rotation = Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(0, -viewBearing, 0);
+            OrientDiorama();
 
             _panel.position = head + fwd * 0.42f - right * 0.30f + Vector3.down * 0.18f;
             _panel.rotation = Quaternion.LookRotation(_panel.position - head, Vector3.up);
+        }
+
+        /// <summary>Turns the diorama so the photographer's view points away from the user, without moving it.</summary>
+        void OrientDiorama()
+        {
+            if (_diorama == null) return;
+            float viewBearing = (float)AlignmentFinder.ViewBearing(_standBearing);
+            _diorama.rotation = Quaternion.LookRotation(_forward, Vector3.up) * Quaternion.Euler(0, -viewBearing, 0);
         }
 
         // ---------- Display ----------
@@ -265,13 +331,19 @@ namespace SkyFrame.App
             double topAngle = AlignmentFinder.LandmarkAngularHeight(lm.HeightMeters, Distance);
             var sb = new StringBuilder();
             sb.AppendLine($"<b>{lm.Name}</b>, {lm.City}");
-            sb.AppendLine($"{local:ddd dd MMM yyyy  HH:mm} local (UTC{lm.UtcOffsetHours:+0.#;-0.#;+0})");
-            sb.AppendLine();
+            string summer = lm.IsDaylightSaving(_utc) ? ", summer time" : "";
+            sb.AppendLine($"{local:ddd dd MMM yyyy  HH:mm} local (UTC{lm.OffsetAt(_utc):+0.#;-0.#;+0}{summer})");
+            DayLight day = DayLightFor(lm);
+            sb.AppendLine($"Sunrise {DayLight.Local(lm, day.Sunrise)}  ·  Sunset {DayLight.Local(lm, day.Sunset)}");
+            sb.AppendLine($"<color=#FFB347>Golden</color> {DayLight.Local(lm, day.GoldenMorningStart)}–{DayLight.Local(lm, day.GoldenMorningEnd)}, " +
+                          $"{DayLight.Local(lm, day.GoldenEveningStart)}–{DayLight.Local(lm, day.GoldenEveningEnd)}");
+            sb.AppendLine($"<color=#7FA8FF>Blue</color> {DayLight.Local(lm, day.BlueMorningStart)}–{DayLight.Local(lm, day.GoldenMorningStart)}, " +
+                          $"{DayLight.Local(lm, day.GoldenEveningEnd)}–{DayLight.Local(lm, day.BlueEveningEnd)}");
             sb.AppendLine($"<color=#FFC740>Sun</color>  {sun}  ·  {SunMoonCalculator.LightLabel(sun.Altitude)}");
             sb.AppendLine($"<color=#C8D8FF>Moon</color> {moon}");
             sb.AppendLine($"      {SunMoonCalculator.MoonPhaseName(_utc)}, {SunMoonCalculator.MoonIllumination(_utc) * 100:0}% lit");
             sb.AppendLine();
-            sb.AppendLine($"<color=#55E58A>Your spot</color>: {Distance:0} m {AlignmentFinder.Compass(_standBearing)} of it");
+            sb.AppendLine($"<color=#55E58A>Your spot</color>: {FormatDistance(Distance)} {AlignmentFinder.Compass(_standBearing)} of it");
             sb.AppendLine($"Look {AlignmentFinder.Compass(view)} ({view:0}°). Top of building at {topAngle:0.0}° up.");
             _info.text = sb.ToString();
 
@@ -280,11 +352,35 @@ namespace SkyFrame.App
             {
                 var a = _results[i];
                 DateTime l = lm.ToLocal(a.Utc);
+                if (a.StandBearing.HasValue)
+                {
+                    string lit = a.Body == Body.Moon ? $", {a.Illumination * 100:0}% lit" : "";
+                    rs.AppendLine($"#{i + 1}  {l:dd MMM  HH:mm}  stand {FormatDistance(a.DistanceMeters ?? 0)} " +
+                                  $"{AlignmentFinder.Compass(a.StandBearing.Value)}{lit}");
+                    continue;
+                }
                 string where = a.HeightFraction >= 1 ? "above the top" : a.HeightFraction > 0.66 ? "near the top" : a.HeightFraction > 0.33 ? "mid-height" : "low, near the base";
                 rs.AppendLine($"#{i + 1}  {l:dd MMM  HH:mm}  alt {a.Position.Altitude:0.0}°, {where}");
             }
-            if (_results.Count > 0) rs.AppendLine().Append("Times are standard time; add 1 h during daylight saving.");
+            if (_results.Count > 0) rs.AppendLine().Append("Times are local, including summer time.");
             _resultsText.text = rs.ToString();
+        }
+
+        // Sun events only change with the place or the local date, so cache them.
+        int _dayLightLandmark = -1;
+        DateTime _dayLightDate;
+        DayLight _dayLight;
+
+        DayLight DayLightFor(Landmark lm)
+        {
+            DateTime date = lm.ToLocal(_utc).Date;
+            if (_dayLightLandmark != _landmarkIndex || _dayLightDate != date)
+            {
+                _dayLight = DayLight.For(lm, _utc);
+                _dayLightLandmark = _landmarkIndex;
+                _dayLightDate = date;
+            }
+            return _dayLight;
         }
 
         void PlaceBody(Transform body, SkyPosition p)
