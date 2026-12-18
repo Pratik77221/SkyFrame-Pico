@@ -19,7 +19,8 @@ namespace SkyFrame.Interaction
         readonly List<XRHandSubsystem> _handSubsystems = new List<XRHandSubsystem>();
         readonly Collider[] _overlap = new Collider[8];
         readonly HashSet<SpatialButton> _touching = new HashSet<SpatialButton>();
-        readonly HashSet<SpatialButton> _touchingNow = new HashSet<SpatialButton>();
+        // Button -> fingertip position this frame.
+        readonly Dictionary<SpatialButton, Vector3> _touchingNow = new Dictionary<SpatialButton, Vector3>();
 
         InputAction _rightPos, _rightRot, _rightTrigger, _leftPos, _leftRot, _leftTrigger;
         Camera _camera;
@@ -84,14 +85,15 @@ namespace SkyFrame.Interaction
                 PokeWith(subsystem.rightHand);
             }
 
-            // A press fires when a fingertip enters a button, not while it stays inside.
-            foreach (var b in _touchingNow)
+            // A press fires when a fingertip enters a button; continuous buttons also follow the finger.
+            foreach (var pair in _touchingNow)
             {
-                if (!_touching.Contains(b)) b.Press();
-                b.SetHover();
+                if (!_touching.Contains(pair.Key)) pair.Key.Press(pair.Value);
+                else pair.Key.Hold(pair.Value);
+                pair.Key.SetHover();
             }
             _touching.Clear();
-            _touching.UnionWith(_touchingNow);
+            _touching.UnionWith(_touchingNow.Keys);
         }
 
         void PokeWith(XRHand hand)
@@ -103,7 +105,7 @@ namespace SkyFrame.Interaction
             for (int i = 0; i < n; i++)
             {
                 var b = _overlap[i].GetComponent<SpatialButton>();
-                if (b != null) _touchingNow.Add(b);
+                if (b != null) _touchingNow[b] = tip;
             }
         }
 
@@ -123,7 +125,8 @@ namespace SkyFrame.Interaction
                 if (b != null)
                 {
                     b.SetHover();
-                    if (trigger.WasPressedThisFrame()) b.Press();
+                    if (trigger.WasPressedThisFrame()) b.Press(hit.point);
+                    else if (trigger.IsPressed()) b.Hold(hit.point);
                 }
             }
 
@@ -144,7 +147,8 @@ namespace SkyFrame.Interaction
             var b = hit.collider.GetComponent<SpatialButton>();
             if (b == null) return;
             b.SetHover();
-            if (mouse.leftButton.wasPressedThisFrame) b.Press();
+            if (mouse.leftButton.wasPressedThisFrame) b.Press(hit.point);
+            else if (mouse.leftButton.isPressed) b.Hold(hit.point);
         }
     }
 }
