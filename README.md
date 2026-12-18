@@ -24,6 +24,9 @@ Built for the **Build with AI – PICO Space Program** competition (Unity track)
   at the top of the landmark. The sun and moon are drawn at their **true size** (the moon's size follows
   its real distance), the moon shows its **real phase**, and the sky colour follows the time of day.
   Switch lenses (24, 50, 200, 600 mm) to see how big the moon will look. Ported from the Quest version of SkyFrame.
+- **Timeline**: a 24-hour bar coloured by the real light at the landmark (night, twilight, blue hour,
+  golden hour, daylight), with a strip showing when the moon is up and marks for found shots.
+  Poke or drag along it to scrub the time; everything updates live. Ported from the Quest version.
 - 8 built-in landmarks: Eiffel Tower, Empire State Building, Taj Mahal, Burj Khalifa,
   Elizabeth Tower (Big Ben), Sydney Opera House, Colosseum, Golden Gate Bridge.
 - Hands-first input: poke buttons with your fingertip. Controller ray and mouse (Editor) also work.
@@ -35,6 +38,13 @@ Full moon over the Eiffel Tower, 22 Dec 2026 at 16:30, standing 1.6 km WSW: the 
 | 600 mm | 50 mm |
 |---|---|
 | ![600 mm](docs/images/eiffel-moon-600mm.png) | ![50 mm](docs/images/eiffel-moon-50mm.png) |
+
+## Timeline
+
+The same day as the Viewfinder shot: the full moon rises around 15:00 and the shot (amber mark) falls in the evening golden hour. Below it, a long summer day in Sydney with daylight saving.
+
+![Timeline, Paris 22 Dec 2026](docs/images/timeline-paris-moonshot.png)
+![Timeline, Sydney 21 Dec 2026](docs/images/timeline-sydney-summer.png)
 
 ## Controls
 
@@ -49,6 +59,7 @@ Full moon over the Eiffel Tower, 22 Dec 2026 at 16:30, standing 1.6 km WSW: the 
 | `Sun on top` / `Moon on top` | Move your spot to where the sun or moon sits on top of the landmark now |
 | `Viewfinder` / `Lens` | Show the shot from your spot / switch between 24, 50, 200 and 600 mm |
 | `Moon shots` / `Sun shots` | Find the best full-moon or golden-hour sun shots in the next 45 days |
+| Timeline bar | Poke, click or drag to set the time of day |
 | `Now` / `Recenter` | Reset time / place the scene in front of you |
 
 ## Tech
@@ -75,7 +86,8 @@ Assets/SkyFrame/Scripts/
   App/UiFactory.cs               runtime UI & material helpers
   App/Passthrough.cs             PICO video see-through
   App/Viewfinder.cs              real-scale shot preview with true-size sun and moon
-  Editor/ViewfinderPreview.cs    renders Viewfinder shots to PNG (menu: SkyFrame > Render Viewfinder Preview)
+  App/TimelineBar.cs             24-hour light/moon timeline scrubber
+  Editor/ViewfinderPreview.cs    renders Viewfinder shots to PNG (menu: SkyFrame > Render Viewfinder Preview), also renders the timeline
 ```
 
 ## Build & run
