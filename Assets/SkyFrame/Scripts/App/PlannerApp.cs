@@ -41,6 +41,7 @@ namespace SkyFrame.App
         Text _info, _resultsText;
         Material _sunMat, _moonMat, _landmarkMat;
         Viewfinder _viewfinder;
+        TimelineBar _timeline;
 
         Landmark Current => Landmarks.All[_landmarkIndex];
         float Distance => _customDistance ?? Distances[_distanceIndex];
@@ -67,6 +68,10 @@ namespace SkyFrame.App
             BuildPanel();
             _viewfinder = gameObject.AddComponent<Viewfinder>();
             _viewfinder.Build(transform);
+            // 24-hour scrubber under the panel: poke or drag to change the time of day.
+            _timeline = gameObject.AddComponent<TimelineBar>();
+            _timeline.Build(_panel, utc => { _utc = RoundToMinute(utc); Refresh(); });
+            _timeline.PlaceBelow(_panel, 480f);
             Recenter();
             Refresh();
         }
@@ -373,6 +378,7 @@ namespace SkyFrame.App
             _resultsText.text = rs.ToString();
 
             if (_viewfinder != null) _viewfinder.UpdateShot(lm, _standBearing, Distance, _utc);
+            if (_timeline != null) _timeline.Show(lm, _utc, _results);
         }
 
         // Sun events only change with the place or the local date, so cache them.

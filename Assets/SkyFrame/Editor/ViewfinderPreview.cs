@@ -44,6 +44,52 @@ namespace SkyFrame.EditorTools
                 Save(vf.Picture, Path.Combine(outDir, $"eiffel-moon-{Viewfinder.LensesMm[i]:0}mm.png"));
             }
             Debug.Log("[ViewfinderPreview] Wrote previews to " + outDir);
+
+            RenderTimeline(outDir, "timeline-paris-moonshot.png", eiffel, shot.Utc, shots);
+            // A southern-hemisphere summer day, to check daylight saving and long days.
+            Landmark sydney = Landmarks.All[5];
+            RenderTimeline(outDir, "timeline-sydney-summer.png", sydney, new DateTime(2026, 12, 21, 6, 0, 0, DateTimeKind.Utc), null);
+        }
+
+        [MenuItem("SkyFrame/Render Timeline Preview")]
+        public static void RenderTimelineOnly()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            string outDir = Path.Combine(Directory.GetCurrentDirectory(), "Builds", "ViewfinderPreview");
+            Directory.CreateDirectory(outDir);
+            RenderTimeline(outDir, "timeline-paris-now.png", Landmarks.All[0], DateTime.UtcNow, null);
+        }
+
+        /// <summary>Renders the timeline bar on its own with an orthographic camera.</summary>
+        static void RenderTimeline(string outDir, string file, Landmark lm, DateTime utc, System.Collections.Generic.IReadOnlyList<Alignment> results)
+        {
+            var root = new GameObject("TimelinePreview");
+            root.transform.position = new Vector3(1000, 0, 0);   // away from anything else in the scene
+            var bar = root.AddComponent<TimelineBar>();
+            bar.Build(root.transform, _ => { });
+            bar.Show(lm, utc, results);
+
+            var camGo = new GameObject("TimelineCamera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 0.06f;                       // 112 mm tall bar, a little margin
+            cam.transform.position = root.transform.position + new Vector3(0, 0, -0.5f);
+            cam.transform.rotation = Quaternion.identity;        // looks along +Z at the canvas front
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.02f, 0.02f, 0.03f);
+            cam.nearClipPlane = 0.01f;
+            cam.farClipPlane = 2f;
+            var rt = new RenderTexture(1500, 310, 24) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            cam.aspect = 1500f / 310f;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            Save(rt, Path.Combine(outDir, file));
+            Debug.Log($"[ViewfinderPreview] Timeline {lm.City} {lm.ToLocal(utc):yyyy-MM-dd HH:mm} -> {file}");
+            cam.targetTexture = null;
+            UnityEngine.Object.DestroyImmediate(rt);
+            UnityEngine.Object.DestroyImmediate(camGo);
+            UnityEngine.Object.DestroyImmediate(root);
         }
 
         static void Save(RenderTexture rt, string path)
