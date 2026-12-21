@@ -30,3 +30,9 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Secrets: Google Maps key asset and Cesium settings (may hold an ion token). Never commit.
+/Assets/CosmicFrame/Settings/MapKeys.asset
+/Assets/CosmicFrame/Settings/MapKeys.asset.meta
+/Assets/CesiumSettings/
+/Assets/CesiumSettings.meta
