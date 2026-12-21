@@ -1,0 +1,801 @@
+{
+  "schemaVersion": 2,
+  "units": "mm before group scale",
+  "pixelsPerMm": 4,
+  "alpha": "straight / unassociated RGBA; sRGB",
+  "colours": {
+    "panelTop": "#303030F5",
+    "panelBottom": "#171717F5",
+    "text": "#F4F4F4FF",
+    "muted": "#BDBDBDFF",
+    "gold": "#FFC65CFF",
+    "cyan": "#58DCE8FF",
+    "normal": "#FFFFFF0B",
+    "hover": "#FFFFFF20",
+    "pressed": "#FFFFFF30",
+    "selected": "#FFC65C18",
+    "disabled": "#FFFFFF05",
+    "edge": "#FFFFFF30",
+    "focus": "#FFC65CFF",
+    "black": "#000000FF"
+  },
+  "type": {
+    "body": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 12,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 15.0
+    },
+    "caption": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 10.5,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 13.12
+    },
+    "title": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 18,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 22.5
+    },
+    "hero": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 32,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 40.0
+    },
+    "metric": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 22,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 27.5
+    },
+    "brand": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 24,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 30.0
+    },
+    "credit": {
+      "family": "Liberation Sans",
+      "file": "LiberationSans.ttf",
+      "sizeMm": 7,
+      "weight": 400,
+      "letterSpacingMm": 0,
+      "lineHeightMm": 8.75
+    }
+  },
+  "radiiMm": {
+    "panel": 14,
+    "pill": 22.5,
+    "segment": 10,
+    "badge": 6,
+    "callout": 10
+  },
+  "spacingMm": {
+    "panelPadding": 20,
+    "touchGap": 10,
+    "sectionGap": 16,
+    "iconTextGap": 8
+  },
+  "controlHeightMm": 45,
+  "strokeMm": {
+    "outer": 0.35,
+    "innerTop": 0.5,
+    "control": 0.5,
+    "iconAt16mm": 0.8,
+    "focus": 0.8,
+    "selected": 0.75
+  },
+  "shadow": {
+    "enabled": false,
+    "reason": "Avoid translucent padding changing physical bounds"
+  },
+  "glow": {
+    "enabled": false,
+    "reason": "Gold edge and high-value hero provide emphasis without haze"
+  },
+  "states": {
+    "normal": {
+      "fill": "#FFFFFF0B",
+      "text": "#F4F4F4FF",
+      "stroke": "#FFFFFF30",
+      "icon": "#F4F4F4FF",
+      "opacity": 1,
+      "transitionMs": 80,
+      "scale": 1
+    },
+    "hover": {
+      "fill": "#FFFFFF20",
+      "text": "#F4F4F4FF",
+      "stroke": "#FFFFFF30",
+      "icon": "#F4F4F4FF",
+      "opacity": 1,
+      "transitionMs": 80,
+      "scale": 1
+    },
+    "pressed": {
+      "fill": "#FFFFFF30",
+      "text": "#F4F4F4FF",
+      "stroke": "#FFFFFF30",
+      "icon": "#F4F4F4FF",
+      "opacity": 1,
+      "transitionMs": 80,
+      "scale": 1
+    },
+    "selected": {
+      "fill": "#FFC65C18",
+      "text": "#F4F4F4FF",
+      "stroke": "#FFC65CFF",
+      "icon": "#FFC65CFF",
+      "opacity": 1,
+      "transitionMs": 80,
+      "scale": 1
+    },
+    "disabled": {
+      "fill": "#FFFFFF05",
+      "text": "#BDBDBDFF",
+      "stroke": "#FFFFFF30",
+      "icon": "#F4F4F4FF",
+      "opacity": 1,
+      "transitionMs": 80,
+      "scale": 1
+    }
+  },
+  "sprites": {
+    "panel": {
+      "file": "shapes/panel.png",
+      "sizeMm": [
+        80,
+        80
+      ],
+      "sizePx": [
+        320,
+        320
+      ],
+      "borderPxLTRB": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "tintable": false,
+      "bakedColour": true,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        30.0,
+        30.0
+      ]
+    },
+    "callout": {
+      "file": "shapes/callout.png",
+      "sizeMm": [
+        80,
+        80
+      ],
+      "sizePx": [
+        320,
+        320
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": false,
+      "bakedColour": true,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "pill-normal": {
+      "file": "shapes/pill-normal.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "pill-hover": {
+      "file": "shapes/pill-hover.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "pill-pressed": {
+      "file": "shapes/pill-pressed.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "pill-selected": {
+      "file": "shapes/pill-selected.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "pill-disabled": {
+      "file": "shapes/pill-disabled.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "round-normal": {
+      "file": "shapes/round-normal.png",
+      "sizeMm": [
+        45,
+        45
+      ],
+      "sizePx": [
+        180,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "round-hover": {
+      "file": "shapes/round-hover.png",
+      "sizeMm": [
+        45,
+        45
+      ],
+      "sizePx": [
+        180,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "round-pressed": {
+      "file": "shapes/round-pressed.png",
+      "sizeMm": [
+        45,
+        45
+      ],
+      "sizePx": [
+        180,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "round-selected": {
+      "file": "shapes/round-selected.png",
+      "sizeMm": [
+        45,
+        45
+      ],
+      "sizePx": [
+        180,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "round-disabled": {
+      "file": "shapes/round-disabled.png",
+      "sizeMm": [
+        45,
+        45
+      ],
+      "sizePx": [
+        180,
+        180
+      ],
+      "borderPxLTRB": [
+        89,
+        89,
+        89,
+        89
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        44.5,
+        44.5
+      ]
+    },
+    "segmented-normal": {
+      "file": "shapes/segmented-normal.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "segmented-hover": {
+      "file": "shapes/segmented-hover.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "segmented-pressed": {
+      "file": "shapes/segmented-pressed.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "segmented-selected": {
+      "file": "shapes/segmented-selected.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "segmented-disabled": {
+      "file": "shapes/segmented-disabled.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "badge": {
+      "file": "shapes/badge.png",
+      "sizeMm": [
+        70,
+        25
+      ],
+      "sizePx": [
+        280,
+        100
+      ],
+      "borderPxLTRB": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        14.0,
+        14.0
+      ]
+    },
+    "divider": {
+      "file": "shapes/divider.png",
+      "sizeMm": [
+        80,
+        1
+      ],
+      "sizePx": [
+        320,
+        4
+      ],
+      "borderPxLTRB": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        0.5,
+        0.5
+      ]
+    },
+    "grab-bar": {
+      "file": "shapes/grab-bar.png",
+      "sizeMm": [
+        100,
+        5
+      ],
+      "sizePx": [
+        400,
+        20
+      ],
+      "borderPxLTRB": [
+        9,
+        9,
+        9,
+        9
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        4.5,
+        4.5
+      ]
+    },
+    "slider-track": {
+      "file": "shapes/slider-track.png",
+      "sizeMm": [
+        100,
+        2
+      ],
+      "sizePx": [
+        400,
+        8
+      ],
+      "borderPxLTRB": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        1.5,
+        1.5
+      ]
+    },
+    "slider-knob": {
+      "file": "shapes/slider-knob.png",
+      "sizeMm": [
+        18,
+        18
+      ],
+      "sizePx": [
+        72,
+        72
+      ],
+      "borderPxLTRB": [
+        35,
+        35,
+        35,
+        35
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Simple preserve aspect",
+      "minimumSizeMm": [
+        17.5,
+        17.5
+      ]
+    },
+    "focus-ring": {
+      "file": "shapes/focus-ring.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    },
+    "selection-ring": {
+      "file": "shapes/selection-ring.png",
+      "sizeMm": [
+        100,
+        45
+      ],
+      "sizePx": [
+        400,
+        180
+      ],
+      "borderPxLTRB": [
+        44,
+        44,
+        44,
+        44
+      ],
+      "tintable": true,
+      "bakedColour": false,
+      "mode": "Sliced",
+      "minimumSizeMm": [
+        22.0,
+        22.0
+      ]
+    }
+  },
+  "icons": {
+    "sizePx": [
+      256,
+      256
+    ],
+    "colour": "#FFFFFFFF",
+    "strokePx": 10,
+    "safeInsetPx": 20,
+    "names": [
+      "search",
+      "close",
+      "sun",
+      "moon",
+      "calendar",
+      "clock",
+      "chevron-left",
+      "chevron-right",
+      "chevron-up",
+      "chevron-down",
+      "plus",
+      "minus",
+      "pin",
+      "camera",
+      "lens",
+      "aperture",
+      "save",
+      "target",
+      "layers",
+      "hand-pinch",
+      "move",
+      "expand",
+      "check",
+      "warning",
+      "settings",
+      "play",
+      "sound",
+      "music",
+      "height",
+      "distance",
+      "elevation",
+      "bearing",
+      "globe",
+      "trash",
+      "undo",
+      "figure",
+      "full-moon",
+      "new-moon"
+    ]
+  },
+  "panelTreatment": {
+    "verticalGradient": [
+      "panelTop",
+      "panelBottom"
+    ],
+    "innerTopEdge": {
+      "colour": "#AAAAAAF5",
+      "insetMm": 1,
+      "widthMm": 0.5
+    },
+    "outerEdge": {
+      "colour": "#737373F5",
+      "insetMm": 0.5,
+      "widthMm": 0.5
+    },
+    "backgroundBlur": false
+  }
+}

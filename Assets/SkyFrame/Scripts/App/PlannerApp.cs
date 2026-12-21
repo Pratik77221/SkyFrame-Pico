@@ -50,6 +50,8 @@ namespace SkyFrame.App
         static void Boot()
         {
             if (FindAnyObjectByType<PlannerApp>() != null) return;
+            // The full app (ported from the Quest version, CosmicFrame) is in this scene: it takes over.
+            if (FindAnyObjectByType<CosmicFrame.PlanState>() != null) return;
             new GameObject("SkyFrame").AddComponent<PlannerApp>();
         }
 
