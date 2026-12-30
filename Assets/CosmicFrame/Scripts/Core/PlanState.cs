@@ -146,6 +146,13 @@ namespace CosmicFrame
         bool RefreshUtcOffset()
         {
             if (string.IsNullOrEmpty(timeZoneId)) return false;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (AndroidUtcOffset(timeZoneId, LocalMidnight.AddHours(12), out float hours))
+            {
+                utcOffsetHours = hours;
+                return true;
+            }
+#endif
             try
             {
                 var tz = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
@@ -158,6 +165,30 @@ namespace CosmicFrame
                 return false;
             }
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        /// <summary>
+        /// The offset from Android's own time zone database. .NET's lookup does not find the zones on PICO OS,
+        /// which would leave every city without daylight saving.
+        /// </summary>
+        static bool AndroidUtcOffset(string zoneId, DateTime when, out float hours)
+        {
+            hours = 0f;
+            try
+            {
+                using var zones = new AndroidJavaClass("java.util.TimeZone");
+                using var zone = zones.CallStatic<AndroidJavaObject>("getTimeZone", zoneId);
+                if (zone.Call<string>("getID") != zoneId) return false;   // Java answers GMT for a zone it does not know
+                long ms = (long)(when - new DateTime(1970, 1, 1)).TotalMilliseconds;
+                hours = zone.Call<int>("getOffset", ms) / 3600000f;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+#endif
 
         /// <summary>Raised just before the ground level changes, with the change in metres (new minus old).</summary>
         public event Action<double> GroundShifted;

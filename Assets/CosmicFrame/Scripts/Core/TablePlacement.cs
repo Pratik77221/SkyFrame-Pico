@@ -74,7 +74,14 @@ namespace CosmicFrame
             _noHands = anyHand ? 0f : _noHands + Time.unscaledDeltaTime;
             if (!Spawned)
             {
-                // First placement: wait for the hands for as long as it takes. Only the editor, which has none, moves on.
+                // Nobody is using hands (controllers, or an emulator without a webcam): put the map in front
+                // of the user instead of waiting forever. Move map starts hand placement again at any time.
+                if (!Application.isEditor && _noHands > noHandsSeconds)
+                {
+                    PlaceInFront();
+                    return;
+                }
+                // The editor has no hands at all, so it moves on sooner.
                 if (Application.isEditor && _noHands > editorSpawnSeconds)
                 {
                     Spawn();
@@ -94,7 +101,7 @@ namespace CosmicFrame
             if (!Palm(handA, out Vector3 pa, out float flatA) || !Palm(handB, out Vector3 pb, out float flatB))
             {
                 Waiting(!anyHand && _noHands > 3f
-                    ? "No hands seen. Put the controllers down\nand rest both hands flat on the table"
+                    ? "No hands seen. Rest both hands flat on the table,\nor wait and the map will open in front of you"
                     : "Rest both hands flat on the table\nto place the map there");
                 return;
             }
@@ -133,7 +140,7 @@ namespace CosmicFrame
         }
 
         /// <summary>
-        /// Test hook (see DebugCommands): puts the map on an imagined table in front of the head, with no hands.
+        /// Puts the map on an imagined table in front of the head, for when no hands are seen (also a test hook).
         /// </summary>
         public void PlaceInFront()
         {
@@ -141,7 +148,7 @@ namespace CosmicFrame
             Vector3 fwd = head != null ? Vector3.ProjectOnPlane(head.forward, Vector3.up) : Vector3.forward;
             if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
             fwd.Normalize();
-            Vector3 centre = head != null ? head.position + fwd * 0.6f + Vector3.down * 0.45f : stage.transform.position;
+            Vector3 centre = head != null ? head.position + fwd * 0.85f + Vector3.down * 0.45f : stage.transform.position;
             stage.PlaceManually(centre, fwd, 0.9f);
             if (!Spawned) Spawn();
             Placing = false;

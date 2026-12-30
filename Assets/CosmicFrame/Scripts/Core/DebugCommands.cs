@@ -12,7 +12,7 @@ namespace CosmicFrame
     /// It does nothing unless that file appears. Remove before a store release.
     ///
     /// Commands: place | sfx tap|tick|select|align|expand | menu | guide | next | skipguide |
-    /// sfxlevel N | musiclevel N | state
+    /// sfxlevel N | musiclevel N | state | paris | time MINUTES | date Y M D | sun | target | view
     /// </summary>
     public class DebugCommands : MonoBehaviour
     {
@@ -66,7 +66,29 @@ namespace CosmicFrame
                 case "sfxlevel": if (p.Length > 1 && int.TryParse(p[1], out int s)) { AppSettings.SfxOn = true; AppSettings.SfxLevel = s; } break;
                 case "musiclevel": if (p.Length > 1 && int.TryParse(p[1], out int m)) { AppSettings.MusicOn = true; AppSettings.MusicLevel = m; } break;
                 case "state": State(); break;
+                case "paris": One<PlanState>().SetPlace("Eiffel Tower, Paris", 48.8584, 2.2945, 0, 1f, "Europe/Paris"); break;
+                case "time": if (p.Length > 1 && float.TryParse(p[1], out float minute)) One<PlanState>().SetMinuteOfDay(minute); break;
+                case "date":
+                    One<PlanState>().SetDate(int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]));
+                    Debug.Log("[CF-Date] " + p[1] + "-" + p[2] + "-" + p[3] + " UTC offset " + One<PlanState>().utcOffsetHours);
+                    break;
+                case "sun": One<AlignmentController>().SetBody(SkyBody.Sun); break;
+                case "target": Target(); break;
+                case "view": One<Viewfinder>().Open(); break;
             }
+        }
+
+        static T One<T>() where T : UnityEngine.Object => FindAnyObjectByType<T>(FindObjectsInactive.Include);
+
+        // Picks the top of whatever stands at the middle of the map.
+        void Target()
+        {
+            var surface = One<MapSurface>();
+            var a = One<AlignmentController>();
+            if (!surface.Top(surface.mapRoot.position, out Vector3 top)) { Debug.Log("[CF-Target] no map surface at the centre yet"); return; }
+            a.SetTargetWorld(top);
+            Debug.Log("[CF-Target] height " + a.TargetM.y.ToString("F0") + " m, aligned " + a.Result.Valid + ", distance " + a.Result.DistanceM.ToString("F0")
+                + " m, blocked " + a.ViewBlocked + ", inside a building " + a.StandUnderRoof);
         }
 
         void State()
