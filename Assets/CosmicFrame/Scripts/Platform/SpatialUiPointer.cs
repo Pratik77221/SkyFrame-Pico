@@ -130,6 +130,7 @@ namespace CosmicFrame
 
         void UpdateController()
         {
+            bool wasPressed = _pressed;
             _active = false;
             _pressed = false;
             if (_pos == null || _pos.controls.Count == 0 || _rot.controls.Count == 0) return;
@@ -140,6 +141,26 @@ namespace CosmicFrame
             _end = _origin + _orientation * Vector3.forward * rayLength;
             _pressed = _trigger.IsPressed();
             _active = true;
+            if (_pressed && !wasPressed) PickOnMap();
+        }
+
+        TouchPicker _picker;
+
+        /// <summary>The trigger was pulled: if the ray is not on a panel, pick the building it points at.</summary>
+        void PickOnMap()
+        {
+            if (_picker == null) _picker = FindAnyObjectByType<TouchPicker>();
+            if (_picker == null) return;
+            var ray = new Ray(_origin, _orientation * Vector3.forward);
+            foreach (var c in WorldCanvases())
+            {
+                Transform t = c.transform;
+                if (!new Plane(t.forward, t.position).Raycast(ray, out float d) || d > rayLength) continue;
+                Vector3 local = t.InverseTransformPoint(ray.GetPoint(d));
+                if (c.GetComponent<UnityEngine.UI.GraphicRaycaster>() == null && c.GetComponent<TrackedDeviceGraphicRaycaster>() == null) continue;
+                if (((RectTransform)t).rect.Contains(new Vector2(local.x, local.y))) return;
+            }
+            _picker.PickAlong(ray, rayLength);
         }
 
         static List<Canvas> WorldCanvases()

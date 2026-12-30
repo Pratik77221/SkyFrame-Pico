@@ -34,8 +34,8 @@ Built for the **Build with AI – PICO Space Program** competition (Unity track)
 | Gear on the Place panel | Open the menu |
 | Wait 8 seconds without hands in view | Open the map in front of you |
 
-A PICO controller's ray and trigger also work on the panels, and the mouse works in the Editor.
-Choosing a building needs hand tracking.
+A PICO controller also works: point the ray and pull the trigger to press a panel button or to choose
+a building on the map. The mouse works on the panels in the Editor.
 
 ## Tech
 

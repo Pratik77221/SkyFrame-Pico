@@ -96,9 +96,31 @@ namespace CosmicFrame
             return Step(firstHand ? _a : _b, tracked, fingers, pinching, now);
         }
 
+        bool Busy => (scaler != null && scaler.Scaling) || (placement != null && placement.Placing) || HandMenu.AnyOpen || PanelGrab.AnyGrabbed;
+
+        float _lastBusy = -10f;
+
+        void LateUpdate()
+        {
+            if (Busy) _lastBusy = Time.unscaledTime;
+        }
+
+        /// <summary>
+        /// Picks the building a controller points at, when its trigger is pulled. Hands pick by pinching at
+        /// the map; this is for controllers, which cannot. The trigger pull that ends placing or resizing
+        /// the map does not count.
+        /// </summary>
+        public bool PickAlong(Ray ray, float maxDistance)
+        {
+            if (Busy || Time.unscaledTime - _lastBusy < 0.3f || surface == null || alignment == null) return false;
+            if (!surface.Raycast(ray, out SurfaceHit hit, maxDistance)) return false;
+            alignment.SetTargetWorld(hit.Point);
+            return true;
+        }
+
         bool Step(Aiming hand, bool tracked, Vector3 fingers, bool pinching, float now)
         {
-            bool busy = (scaler != null && scaler.Scaling) || (placement != null && placement.Placing) || HandMenu.AnyOpen || PanelGrab.AnyGrabbed;
+            bool busy = Busy;
             if (busy || !tracked)
             {
                 // A pinch held through placing or resizing must open before it can pick anything.

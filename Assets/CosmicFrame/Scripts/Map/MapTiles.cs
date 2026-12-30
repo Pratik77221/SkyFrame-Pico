@@ -112,6 +112,7 @@ namespace CosmicFrame
             {
                 // A new place: its base level is unknown again, so it stays hidden until measured.
                 _baseKnown = false;
+                _reveal = 0f;            // at once: its first coarse tiles would show through a fade-out
                 _glide = _glideVelocity = 0f;
                 _quickRadius = float.NaN;
                 _placeChangedAt = Time.unscaledTime;

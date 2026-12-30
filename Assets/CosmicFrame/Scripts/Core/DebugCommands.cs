@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.IO;
 using System.Text;
 using UnityEngine;
@@ -12,7 +13,8 @@ namespace CosmicFrame
     /// It does nothing unless that file appears. Remove before a store release.
     ///
     /// Commands: place | sfx tap|tick|select|align|expand | menu | guide | next | skipguide |
-    /// sfxlevel N | musiclevel N | state | paris | time MINUTES | date Y M D | sun | target | view
+    /// sfxlevel N | musiclevel N | state | paris | time MINUTES | date Y M D | sun | target | view | tour |
+        /// stage DISTANCE BELOW_EYES SCALE
     /// </summary>
     public class DebugCommands : MonoBehaviour
     {
@@ -75,11 +77,115 @@ namespace CosmicFrame
                 case "sun": One<AlignmentController>().SetBody(SkyBody.Sun); break;
                 case "target": Target(); break;
                 case "view": One<Viewfinder>().Open(); break;
+                case "stage": Stage(float.Parse(p[1]), float.Parse(p[2]), float.Parse(p[3]), p.Length > 4 ? float.Parse(p[4]) : 0f, p.Length > 5 ? float.Parse(p[5]) : 0f); break;
+                case "moon": One<AlignmentController>().SetBody(SkyBody.Moon); break;
+                case "lens": One<Viewfinder>().SetLens(int.Parse(p[1])); break;
+                case "closeview": One<Viewfinder>().Close(); break;
+                case "calendar": One<DatePicker>().Open(); break;
+                case "browse": One<DatePicker>().Browse(int.Parse(p[1])); break;
+                case "closecalendar": One<DatePicker>().Close(); break;
+                case "press": Press(One<PlacePicker>(), cmd.Substring(6)); break;
+                case "sweep": StartCoroutine(Sweep(One<PlanState>(), float.Parse(p[1]), float.Parse(p[2]), float.Parse(p[3]))); break;
+                case "tour": StopAllCoroutines(); StartCoroutine(Tour()); break;
             }
         }
 
         static T One<T>() where T : UnityEngine.Object => FindAnyObjectByType<T>(FindObjectsInactive.Include);
 
+        // Frames the map for a recording: metres ahead of the eyes, metres below them, the map size, metres to the right and degrees of turn.
+        static void Stage(float ahead, float below, float scale, float right, float turn)
+        {
+            Transform head = Camera.main.transform;
+            Vector3 fwd = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, fwd);
+            One<TabletopStage>().PlaceManually(head.position + fwd * ahead + side * right + Vector3.down * below, Quaternion.AngleAxis(turn, Vector3.up) * fwd, scale);
+        }
+        // A hands-free demonstration for screen recordings. It only calls what the panels and gestures call.
+        IEnumerator Tour()
+        {
+            var plan = One<PlanState>();
+            var align = One<AlignmentController>();
+            var view = One<Viewfinder>();
+            var calendar = One<DatePicker>();
+            var places = One<PlacePicker>();
+            float began = Time.unscaledTime;
+            int frames = Time.frameCount;
+
+            Step("sun path");
+            align.SetBody(SkyBody.Sun);
+            yield return Sweep(plan, 570f, 960f, 9f);
+
+            Step("target");
+            yield return PickTarget(align);
+            yield return new WaitForSecondsRealtime(4f);
+            yield return Sweep(plan, 960f, 900f, 4f);
+            yield return new WaitForSecondsRealtime(1.5f);
+
+            Step("viewfinder");
+            view.SetLens(1);
+            view.Open();
+            yield return new WaitForSecondsRealtime(3f);
+            view.SetLens(2);
+            yield return new WaitForSecondsRealtime(4f);
+            view.Close();
+            yield return new WaitForSecondsRealtime(1f);
+
+            Step("calendar");
+            calendar.Open();
+            yield return new WaitForSecondsRealtime(2f);
+            calendar.Browse(1);
+            yield return new WaitForSecondsRealtime(2.5f);
+            calendar.Close();
+            yield return new WaitForSecondsRealtime(0.7f);
+
+            Step("second place");
+            Press(places, "Big Ben");
+            yield return new WaitForSecondsRealtime(6f);
+
+            Step("moon");
+            align.SetBody(SkyBody.Moon);
+            yield return Sweep(plan, 900f, 1380f, 8f);
+
+            Step("third place");
+            Press(places, "Empire State");
+            align.SetBody(SkyBody.Sun);
+            yield return Sweep(plan, 1380f, 900f, 3f);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return PickTarget(align);
+            yield return new WaitForSecondsRealtime(5f);
+
+            float took = Time.unscaledTime - began;
+            Debug.Log("[CF-Tour] done in " + took.ToString("F0") + " s at " + ((Time.frameCount - frames) / took).ToString("F0") + " frames a second");
+        }
+
+        static void Step(string name) => Debug.Log("[CF-Tour] " + name);
+
+        static void Press(PlacePicker places, string label)
+        {
+            for (int i = 0; i < places.presets.Length && i < places.buttons.Length; i++)
+                if (places.presets[i].label == label) { places.buttons[i].onClick.Invoke(); return; }
+            Debug.LogWarning("[CF-Tour] no place button called " + label);
+        }
+
+        // The map may still be streaming in, so ask again until something stands at the centre.
+        IEnumerator PickTarget(AlignmentController align)
+        {
+            for (int i = 0; i < 8 && !align.HasTarget; i++)
+            {
+                Target();
+                if (!align.HasTarget) yield return new WaitForSecondsRealtime(1f);
+            }
+        }
+
+        static IEnumerator Sweep(PlanState plan, float from, float to, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                plan.SetMinuteOfDay(Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds)));
+                yield return null;
+            }
+            plan.SetMinuteOfDay(to);
+        }
         // Picks the top of whatever stands at the middle of the map.
         void Target()
         {
